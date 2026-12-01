@@ -11,7 +11,7 @@ import { tableWrap } from './src/content/cite/table-wrap.ts';
 import references from './src/references/references.json' with { type: 'json' };
 
 // Cloud save ids (public by design, never secrets): from .env locally, from the
-// GitHub repository variables in CI (.github/workflows/deploy.yml). The browser
+// GitHub repository variables in CI (.github/workflows/ci.yml). The browser
 // code reads them as PUBLIC_ copies; a missing id hides that provider.
 const ENV_FILE = new URL('./.env', import.meta.url);
 const LOCAL_ENV = existsSync(ENV_FILE) ? parseEnv(readFileSync(ENV_FILE, 'utf8')) : {};
