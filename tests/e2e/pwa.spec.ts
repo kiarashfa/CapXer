@@ -18,20 +18,20 @@ test('the manifest makes an installable app that opens on the viewfinder', async
 }) => {
   await page.goto('./');
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
-  expect(href).toBe(`${BASE_PATH}manifest.webmanifest`);
-  const res = await request.get('manifest.webmanifest');
+  expect(href).toBe(`${BASE_PATH}site.webmanifest`);
+  const res = await request.get('site.webmanifest');
   expect(res.ok()).toBe(true);
   const m = await res.json();
   expect(m).toMatchObject({
     name: 'CapXer',
-    start_url: `${BASE_PATH}viewfinder/`,
-    scope: BASE_PATH,
+    start_url: 'viewfinder/',
+    scope: './',
     display: 'standalone',
   });
   const purposes = m.icons.map((i: { purpose: string }) => i.purpose);
   expect(purposes).toContain('maskable');
   for (const icon of m.icons) {
-    const r = await request.get(icon.src.replace(BASE_PATH, ''));
+    const r = await request.get(icon.src);
     expect(r.ok(), icon.src).toBe(true);
     expect(r.headers()['content-type']).toContain('image/png');
   }

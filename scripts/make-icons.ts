@@ -1,11 +1,11 @@
-// Makes the installed-app icons in public/icons/ from the CapXer mark (the
+// Makes the installed-app icons in public/ from the CapXer mark (the
 // favicon: corner marks and a centre dot on the dark tile). Run by hand when the
 // mark changes: `node scripts/make-icons.ts`. The PNGs are committed, so the
 // build needs nothing extra. Uses sharp, which Astro already installs.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 
-const OUT = new URL('../public/icons/', import.meta.url);
+const OUT = new URL('../public/', import.meta.url);
 const TILE = '#10151d';
 const MARK = '#9db0ff';
 

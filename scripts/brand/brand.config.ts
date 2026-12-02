@@ -17,7 +17,7 @@ export default {
   primary: '#8fb4ff',
   secondary: '#5fc9c0',
   // The icon tile shown on the card.
-  icon: 'public/icons/icon-512.png',
+  icon: 'public/icon-512.png',
   bodyFont: 'Figtree',
   fonts: [
     { family: 'Figtree', file: 'scripts/brand/fonts/figtree-variable.woff2', weight: '100 900' },
