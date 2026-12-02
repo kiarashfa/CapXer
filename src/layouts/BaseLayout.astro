@@ -29,7 +29,7 @@ const {
   dockLabel = t.dock.label,
   noindex = false,
 } = Astro.props;
-const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: ${t.site.tagline}`;
+const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME}: ${t.site.tagline}`;
 // The X of the wordmark takes the accent colour, like the mark beside it.
 const xAt = SITE_NAME.indexOf('X');
 const nameBefore = SITE_NAME.slice(0, xAt);
