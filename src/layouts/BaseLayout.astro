@@ -19,9 +19,16 @@ interface Props {
   description?: string;
   /** Accessible name of the page's dock (when the page fills the "dock" slot). */
   dockLabel?: string;
+  /** Keep the page out of search results (the 404 page). */
+  noindex?: boolean;
 }
 
-const { title, description = t.site.description, dockLabel = t.dock.label } = Astro.props;
+const {
+  title,
+  description = t.site.description,
+  dockLabel = t.dock.label,
+  noindex = false,
+} = Astro.props;
 const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: ${t.site.tagline}`;
 // The X of the wordmark takes the accent colour, like the mark beside it.
 const xAt = SITE_NAME.indexOf('X');
@@ -48,7 +55,7 @@ const current = (href: string) =>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href={url('favicon.ico')} sizes="32x32" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />

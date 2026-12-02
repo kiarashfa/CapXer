@@ -1,12 +1,15 @@
 ---
+/**
+ * The 404. GitHub Pages serves it for any address that matches no page. It is noindex and carries no canonical.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FramePreview from '../components/layout/FramePreview.astro';
 import { url } from '../lib/url.ts';
 ---
 
-<BaseLayout title="Page not found">
-  <section class="grid items-center gap-8 py-4 desktop:grid-cols-2 desktop:gap-16">
-    <div class="space-y-4">
+<BaseLayout title="Not found" description="There is no page at this address." noindex>
+  <section class="nf grid items-center gap-8 py-4 desktop:grid-cols-2 desktop:gap-16">
+    <div class="nf-text space-y-4">
       <p class="font-mono text-label tracking-wide text-accent uppercase">Error 404</p>
       <h1 class="text-h1 leading-tight font-extrabold desktop:text-h1-desktop">Out of frame</h1>
       <p class="text-lg leading-relaxed text-muted">
@@ -18,6 +21,8 @@ import { url } from '../lib/url.ts';
         </a>
       </p>
     </div>
-    <FramePreview />
+    <div class="nf-art">
+      <FramePreview />
+    </div>
   </section>
 </BaseLayout>
