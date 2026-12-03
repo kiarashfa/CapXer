@@ -199,6 +199,11 @@ export const en = {
       failed: (p: string, code: number) =>
         `${p} answered with an error (${code}). Try again later.`,
       conflict: 'Another device saved at the same moment.',
+      offline: (p: string) =>
+        `No connection to ${p}. Your changes stay here and are saved when you are back online.`,
+      wrongAccount: (account: string) =>
+        `This save belongs to ${account}. Please sign in with that account.`,
+      expired: 'That Dropbox sign-in took too long. Connect again.',
       storage: 'This browser is not letting CapXer store anything, so cloud save cannot work here.',
       newer:
         'The save in your cloud comes from a newer version of CapXer. Reload the page to update, then try again.',

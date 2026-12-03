@@ -12,7 +12,7 @@ import { THEME_KEY } from '../lib/theme.ts';
 import { REPO_URL, SITE_NAME } from '../config/site.ts';
 import { SAVE_KEY } from '../storage/schema.ts';
 import { TINTS } from '../storage/schema.ts';
-import { CLOUD_KEY } from '../user/local.ts';
+import { cloudConfig } from '../lib/cloud/config.ts';
 
 interface Props {
   title?: string;
@@ -210,10 +210,10 @@ const current = (href: string) =>
               </span>
               <span class="avatar-dot" hidden></span>
             </button>
-            <!-- Paint the profile circle before first paint (picture, initials, cloud dot). Mirrors paintAvatar() and cloudDot() in src/user/local.ts. -->
+            <!-- Paint the profile circle before first paint (picture, initials, cloud dot). Mirrors paintAvatar() and cloudDot() in src/lib/cloud/. -->
             <script
               is:inline
-              define:vars={{ saveKey: SAVE_KEY, cloudKey: CLOUD_KEY, tints: TINTS }}
+              define:vars={{ saveKey: SAVE_KEY, cloudKey: cloudConfig.keys.cloud, tints: TINTS }}
             >
               try {
                 const btn = document.querySelector('[data-profile]');

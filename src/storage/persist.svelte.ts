@@ -31,7 +31,8 @@ import {
   type SaveFile,
   type SavedSetup,
 } from './schema.ts';
-import { cloudState, forgetCloud } from '../user/local.ts';
+import { cloudConfig } from '../lib/cloud/config.ts';
+import { cloudState, writeCloudState } from '../lib/cloud/state.ts';
 
 // Connects the viewfinder's stores to the save file: restores on load, writes
 // changes back (debounced), opens share links, and runs the Saved panel's
@@ -232,7 +233,7 @@ export function startPersistence(): () => void {
   window.addEventListener(REPLACED_EVENT, onreplaced);
 
   // Cloud save: loaded only when this browser is connected to one.
-  if (cloudState()) import('../user/cloud.ts').then((m) => m.startAutoSave()).catch(() => {});
+  if (cloudState()) import('../lib/cloud/index.ts').then((m) => m.startAutoSave()).catch(() => {});
 
   // The page was hidden until the restore (no flash of the default setup).
   tick().then(() => delete document.documentElement.dataset.restoring);
@@ -430,8 +431,9 @@ export function applyImport(p: PendingImport, how: 'merge' | 'replace') {
 /** Removes everything from this browser and forgets the cloud connection (the cloud copy stays). */
 export function clearAll() {
   const cloud = cloudState();
-  forgetCloud();
-  if (cloud) import('../user/cloud.ts').then((m) => m.revoke(cloud)).catch(() => {});
+  writeCloudState(null);
+  dispatchEvent(new CustomEvent(cloudConfig.events.cloud));
+  if (cloud) import('../lib/cloud/index.ts').then((m) => m.revoke(cloud)).catch(() => {});
   clearSave();
   notify({ kind: 'info', title: N.cleared });
 }

@@ -153,7 +153,7 @@ export interface SaveFile {
 
 /**
  * Where a save file lives: this browser (local.ts). The cloud copies
- * (src/user/cloud.ts) are synced through src/storage/store.ts.
+ * (src/lib/cloud/) are synced through src/storage/store.ts.
  */
 export interface SaveAdapter {
   load(): Promise<SaveFile | null>;

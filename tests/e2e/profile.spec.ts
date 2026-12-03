@@ -1,5 +1,6 @@
-import type { Page, Route } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { dropboxReturnScript, stubCloud } from './cloud-stub.ts';
 import { test, expect, openDock } from './fixtures.ts';
 
 // v1.1: the profile circle, /user/ (save file as the key, picture, sign out)
@@ -231,53 +232,7 @@ test.describe('profile page accessibility', () => {
 
 /* Cloud save (Dropbox, stubbed) ------------------------------------------------------------ */
 
-interface Cloud {
-  remote: { rev: string; body: string } | null;
-  uploads: string[];
-  revoked: number;
-  tokenBodies: string[];
-}
-
-async function stubDropbox(page: Page, remote: Cloud['remote'] = null): Promise<Cloud> {
-  const cloud: Cloud = { remote, uploads: [], revoked: 0, tokenBodies: [] };
-  const json = (route: Route, status: number, body: unknown) =>
-    route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
-  await page.route('https://api.dropboxapi.com/**', async (route) => {
-    const path = new URL(route.request().url()).pathname;
-    if (path === '/oauth2/token') {
-      cloud.tokenBodies.push(route.request().postData() ?? '');
-      return json(route, 200, {
-        access_token: 'access-1',
-        refresh_token: 'refresh-1',
-        expires_in: 14400,
-      });
-    }
-    if (path === '/2/users/get_current_account')
-      return json(route, 200, { name: { display_name: 'Sam Kade' }, email: 'sam@example.com' });
-    if (path === '/2/files/get_metadata')
-      return cloud.remote
-        ? json(route, 200, { rev: cloud.remote.rev })
-        : json(route, 409, { error_summary: 'path/not_found/' });
-    if (path === '/2/auth/token/revoke') {
-      cloud.revoked++;
-      return json(route, 200, null);
-    }
-    return json(route, 404, {});
-  });
-  await page.route('https://content.dropboxapi.com/**', async (route) => {
-    const path = new URL(route.request().url()).pathname;
-    if (path === '/2/files/download')
-      return route.fulfill({ status: 200, body: cloud.remote?.body ?? '' });
-    if (path === '/2/files/upload') {
-      const body = route.request().postData() ?? '';
-      cloud.uploads.push(body);
-      cloud.remote = { rev: `r${cloud.uploads.length + 1}`, body };
-      return json(route, 200, { rev: cloud.remote.rev });
-    }
-    return json(route, 404, {});
-  });
-  return cloud;
-}
+const FILE = 'capxer-save.json';
 
 const connected = (extra: Record<string, unknown> = {}) => ({
   provider: 'dropbox',
@@ -293,14 +248,9 @@ const connected = (extra: Record<string, unknown> = {}) => ({
 
 test.describe('cloud save', () => {
   test('coming back from Dropbox connects it and uploads the save', async ({ page }) => {
-    const cloud = await stubDropbox(page);
+    const cloud = await stubCloud(page);
     await seed(page, { 'capxer.save': save({ profile: PROFILE }) });
-    await page.addInitScript(() =>
-      sessionStorage.setItem(
-        'capxer.dropboxPkce',
-        JSON.stringify({ verifier: 'verifier-1', state: 'state-1' }),
-      ),
-    );
+    await page.addInitScript(...dropboxReturnScript({ pkceKey: 'capxer.dropboxPkce' }));
     await page.goto('user/?code=code-1&state=state-1');
     await expect(page.getByTestId('profile-note')).toContainText('up to date');
     await expect(page).toHaveURL(/\/user\/$/);
@@ -316,13 +266,13 @@ test.describe('cloud save', () => {
     expect(state).toMatchObject({
       provider: 'dropbox',
       refresh: 'refresh-1',
-      rev: 'r2',
+      rev: cloud.files.get(FILE)?.rev,
       account: { email: 'sam@example.com' },
     });
   });
 
   test('an answer that does not belong to this browser connects nothing', async ({ page }) => {
-    await stubDropbox(page);
+    await stubCloud(page);
     await page.goto('user/?code=code-1&state=someone-else');
     await expect(page.getByTestId('profile-note')).toContainText('does not belong to this browser');
     expect(await stored(page, 'capxer.cloud')).toBeNull();
@@ -333,10 +283,11 @@ test.describe('cloud save', () => {
       savedAt: '2026-01-21T09:00:00.000Z',
       setups: [SETUP('abc123', 'Mine'), SETUP('zzz999', 'From the laptop')],
     });
-    const cloud = await stubDropbox(page, { rev: 'r5', body: JSON.stringify(theirs) });
+    const cloud = await stubCloud(page);
+    const rev = cloud.put(FILE, JSON.stringify(theirs));
     await seed(page, {
       'capxer.save': save({ profile: PROFILE, setups: [SETUP('abc123', 'Mine')] }),
-      'capxer.cloud': connected(),
+      'capxer.cloud': connected({ rev: 'older' }),
     });
     await page.goto('user/');
     await expect(page.getByTestId('profile-card')).toContainText('2 saved setups');
@@ -345,15 +296,16 @@ test.describe('cloud save', () => {
     expect(file.profile.name).toBe('Sam Kade');
     // Nothing new here, so nothing was written back.
     expect(cloud.uploads).toHaveLength(0);
-    expect(await stored(page, 'capxer.cloud')).toMatchObject({ rev: 'r5' });
+    expect(await stored(page, 'capxer.cloud')).toMatchObject({ rev });
   });
 
   test('changes are saved to the cloud by themselves', async ({ page }) => {
-    const cloud = await stubDropbox(page, {
-      rev: 'r1',
-      body: JSON.stringify(save({ profile: PROFILE })),
+    const cloud = await stubCloud(page);
+    const rev = cloud.put(FILE, JSON.stringify(save({ profile: PROFILE })));
+    await seed(page, {
+      'capxer.save': save({ profile: PROFILE }),
+      'capxer.cloud': connected({ rev }),
     });
-    await seed(page, { 'capxer.save': save({ profile: PROFILE }), 'capxer.cloud': connected() });
     await page.goto('user/');
     await expect(page.getByTestId('cloud-card')).toContainText('Saved to Dropbox');
     await page.getByTestId('edit-name').click();
@@ -365,10 +317,11 @@ test.describe('cloud save', () => {
   });
 
   test('signing out saves first, ends the access and keeps the cloud copy', async ({ page }) => {
-    const cloud = await stubDropbox(page, { rev: 'r1', body: JSON.stringify(save()) });
+    const cloud = await stubCloud(page);
+    const rev = cloud.put(FILE, JSON.stringify(save()));
     await seed(page, {
       'capxer.save': save({ profile: PROFILE, savedAt: '2026-01-21T10:00:00.000Z' }),
-      'capxer.cloud': connected(),
+      'capxer.cloud': connected({ rev }),
     });
     await page.goto('user/');
     await page.getByTestId('sign-out').click();
@@ -377,13 +330,13 @@ test.describe('cloud save', () => {
     await dlg.getByRole('button', { name: 'Sign out', exact: true }).click();
     await expect(page.getByTestId('welcome')).toBeVisible();
     expect(cloud.uploads.length).toBeGreaterThanOrEqual(1);
-    expect(cloud.revoked).toBe(1);
+    expect(cloud.revokeCalls).toBe(1);
     expect(await stored(page)).toBeNull();
     expect(await stored(page, 'capxer.cloud')).toBeNull();
   });
 
   test('when Dropbox needs you again the circle says so', async ({ page }) => {
-    await stubDropbox(page);
+    await stubCloud(page);
     await seed(page, {
       'capxer.save': save({ profile: PROFILE }),
       'capxer.cloud': connected({ problem: 'auth' }),

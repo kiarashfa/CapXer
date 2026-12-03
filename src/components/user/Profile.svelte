@@ -16,15 +16,16 @@
   import { mergeSave, parseFile } from '../../storage/file.ts';
   import { cleanProfileName, initialsOf } from '../../storage/sanitize.ts';
   import type { Profile, SaveFile, Tint } from '../../storage/schema.ts';
+  import { cloudConfig } from '../../lib/cloud/config.ts';
   import {
-    ago,
-    CLOUD_EVENT,
     cloudDot,
     cloudState,
     PROVIDERS,
     type CloudState,
     type Provider,
-  } from '../../user/local.ts';
+  } from '../../lib/cloud/state.ts';
+  import { cloudText } from '../../lib/cloud/text.ts';
+  import { ago } from '../../user/local.ts';
   import { downloadSave, openSignOut, statusText } from '../../user/bar.ts';
   import Avatar from './Avatar.svelte';
   import PicturePicker from './PicturePicker.svelte';
@@ -86,24 +87,24 @@
     now = Date.now();
   };
 
-  const cloudModule = () => import('../../user/cloud.ts');
+  const cloudModule = () => import('../../lib/cloud/index.ts');
 
   onMount(() => {
     refresh();
     ready = true;
     const onCloud = (e: Event) => {
-      const d = (e as CustomEvent<{ state: string; message?: string } | undefined>).detail;
+      const d = (e as CustomEvent<{ state: string; error?: unknown } | undefined>).detail;
       if (d) {
         syncState = d.state;
         if (d.state === 'auth' || d.state === 'error')
-          note = { text: d.message ?? U.errors.generic, error: true };
+          note = { text: cloudText(d.error), error: true };
       }
       refresh();
     };
     addEventListener(REPLACED_EVENT, refresh);
     addEventListener(SAVE_EVENT, refresh);
     addEventListener('storage', refresh);
-    addEventListener(CLOUD_EVENT, onCloud);
+    addEventListener(cloudConfig.events.cloud, onCloud);
     const timer = setInterval(() => (now = Date.now()), 30_000);
 
     try {
@@ -122,7 +123,7 @@
         try {
           report(await m.finishDropbox());
         } catch (e) {
-          note = { text: (e as Error).message, error: true };
+          note = { text: cloudText(e), error: true };
         } finally {
           busy = null;
         }
@@ -137,13 +138,13 @@
       removeEventListener(REPLACED_EVENT, refresh);
       removeEventListener(SAVE_EVENT, refresh);
       removeEventListener('storage', refresh);
-      removeEventListener(CLOUD_EVENT, onCloud);
+      removeEventListener(cloudConfig.events.cloud, onCloud);
       clearInterval(timer);
     };
   });
 
-  function report(r: { changes: { added: number; updated: number; removed: number } | null }) {
-    const n = r.changes ? r.changes.added + r.changes.updated + r.changes.removed : 0;
+  function report(r: { imported: { added: number; updated: number; removed: number } | null }) {
+    const n = r.imported ? r.imported.added + r.imported.updated + r.imported.removed : 0;
     note = { text: n ? U.cloud.brought(n) : U.cloud.upToDate };
   }
 
@@ -248,7 +249,7 @@
       if (p === 'dropbox') return void (await m.connectDropbox());
       report(await m.connectGoogle());
     } catch (e) {
-      note = { text: (e as Error).message, error: true };
+      note = { text: cloudText(e), error: true };
     } finally {
       busy = null;
     }
@@ -262,7 +263,7 @@
         return void (await m.connectDropbox());
       report(await m.sync({ interactive: true }));
     } catch (e) {
-      note = { text: (e as Error).message, error: true };
+      note = { text: cloudText(e), error: true };
     }
   }
 

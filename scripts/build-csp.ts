@@ -11,7 +11,7 @@
 // which hashes cannot allow. Google Analytics hosts (gtag.js, then its collect
 // requests) are needed only after "Accept" in the cookie bar (src/lib/consent.ts);
 // Google sign-in, Drive and Dropbox only after the user connects a cloud save
-// (src/user/cloud.ts).
+// (src/lib/cloud/).
 // tests/e2e/console.spec.ts fails on any CSP violation in the browser.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';

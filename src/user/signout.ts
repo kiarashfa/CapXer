@@ -2,8 +2,9 @@
 
 import { clearSave } from '../storage/store.ts';
 import { t } from '../i18n/en.ts';
-import { disconnect, sync } from './cloud.ts';
-import { cloudState, PROVIDERS, unsaved } from './local.ts';
+import { disconnect, sync } from '../lib/cloud/index.ts';
+import { cloudState, PROVIDERS, unsaved } from '../lib/cloud/state.ts';
+import { cloudText } from '../lib/cloud/text.ts';
 
 /**
  * Brings the cloud save up to date (when one is connected), disconnects it and
@@ -17,7 +18,7 @@ export async function signOut(): Promise<void> {
       try {
         await sync({ interactive: true });
       } catch (error) {
-        const reason = error instanceof Error ? ` ${error.message}` : '';
+        const reason = ` ${cloudText(error)}`;
         throw new Error(`${t.user.signOut.failed(PROVIDERS[cloud.provider])}${reason}`, {
           cause: error,
         });

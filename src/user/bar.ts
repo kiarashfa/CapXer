@@ -7,17 +7,15 @@
 import { t } from '../i18n/en.ts';
 import { url } from '../lib/url.ts';
 import { REPLACED_EVENT, SAVE_EVENT } from '../storage/events.ts';
+import { cloudConfig } from '../lib/cloud/config.ts';
 import {
-  ago,
-  CLOUD_EVENT,
   cloudDot,
   cloudState,
-  paintAvatar,
   PROVIDERS,
-  savedHead,
+  type CloudDot,
   type CloudState,
-  type Dot,
-} from './local.ts';
+} from '../lib/cloud/state.ts';
+import { ago, paintAvatar, savedHead } from './local.ts';
 
 const U = t.user;
 
@@ -29,11 +27,11 @@ const ICONS = {
   out: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h10"/>',
 };
 
-/** What the cloud is doing in this tab right now (from CLOUD_EVENT). */
-let live: { state: string; message?: string } = { state: 'idle' };
+/** What the cloud is doing in this tab right now (from the cloud event). */
+let live: { state: string } = { state: 'idle' };
 
 /** One line about where the save is: "Saved to Dropbox 2 min ago". */
-export function statusText(s: CloudState | null, dot: Dot, now = Date.now()): string {
+export function statusText(s: CloudState | null, dot: CloudDot, now = Date.now()): string {
   if (!s) return U.localOnly;
   const p = PROVIDERS[s.provider];
   if (live.state === 'saving') return U.status.saving(p);
@@ -101,7 +99,8 @@ export function openSignOut(): void {
   note.hidden = !note.textContent;
   dlg.querySelector<HTMLElement>('[data-signout-download]')!.hidden = !!s || !head.work;
   dlg.querySelector<HTMLElement>('[data-signout-error]')!.hidden = true;
-  if (s?.provider === 'google') import('./cloud.ts').then((m) => m.loadGoogle()).catch(() => {});
+  if (s?.provider === 'google')
+    import('../lib/cloud/index.ts').then((m) => m.loadGoogle()).catch(() => {});
   dlg.showModal();
 }
 
@@ -216,7 +215,7 @@ export function initProfile(): void {
     if (focusButton) btn.focus();
     // Google's sign-in script must be ready before a click asks it for a window.
     if (open && cloudState()?.provider === 'google')
-      import('./cloud.ts').then((m) => m.loadGoogle()).catch(() => {});
+      import('../lib/cloud/index.ts').then((m) => m.loadGoogle()).catch(() => {});
   };
 
   btn.addEventListener('click', () => setOpen(menu.hidden !== false));
@@ -237,7 +236,7 @@ export function initProfile(): void {
       setOpen(false);
       openSignOut();
     } else if (act === 'save' || act === 'reconnect') {
-      const cloud = await import('./cloud.ts');
+      const cloud = await import('../lib/cloud/index.ts');
       const s = cloudState();
       if (act === 'reconnect' && s?.provider === 'dropbox')
         return void cloud.connectDropbox().catch(() => {});
@@ -245,8 +244,8 @@ export function initProfile(): void {
     }
   });
 
-  addEventListener(CLOUD_EVENT, (e) => {
-    const detail = (e as CustomEvent<{ state: string; message?: string } | undefined>).detail;
+  addEventListener(cloudConfig.events.cloud, (e) => {
+    const detail = (e as CustomEvent<{ state: string } | undefined>).detail;
     if (detail) live = detail;
     paint();
   });
