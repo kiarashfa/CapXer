@@ -17,6 +17,6 @@ dist/
 .env.*
 
 # Test output
-tests/.results/
-tests/.report/
 coverage/
+tests/e2e/.results/
+tests/e2e/.report/

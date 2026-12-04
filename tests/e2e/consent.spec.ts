@@ -15,38 +15,10 @@ async function allowLocalReports(page: Page) {
 }
 
 test.describe('cookie bar', () => {
-  test('shows on first visit and loads nothing before a choice', async ({ page, gaRequests }) => {
-    await allowLocalReports(page);
-    await page.goto('./');
-    await expect(bar(page)).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    expect(gaRequests).toHaveLength(0);
-  });
-
-  test('reject: no analytics now or after reload', async ({ page, gaRequests }) => {
-    await allowLocalReports(page);
-    await page.goto('./');
-    await bar(page).getByRole('button', { name: 'Reject' }).click();
-    await expect(bar(page)).toBeHidden();
-    expect(await stored(page)).toMatchObject({ v: 1, analytics: 'denied' });
-    await page.reload();
-    await page.waitForLoadState('networkidle');
-    await expect(bar(page)).toBeHidden();
-    expect(gaRequests).toHaveLength(0);
-  });
-
-  test('accept on localhost without the debug flag stores the answer and reports nothing', async ({
-    page,
-    gaRequests,
-  }) => {
-    await page.goto('./');
-    await bar(page).getByRole('button', { name: 'Accept' }).click();
-    await expect(bar(page)).toBeHidden();
-    expect(await stored(page)).toMatchObject({ v: 1, analytics: 'granted' });
-    await page.waitForLoadState('networkidle');
-    expect(gaRequests).toHaveLength(0);
-  });
-
+  // These tests meet the cookie bar, so they start as a first-time visitor.
+  test.use({ storageState: { cookies: [], origins: [] } });
+  // The shared suite (standards/standards.spec.ts) covers: shows on a first visit and sends nothing
+  // before a choice, Reject is remembered, Accept on localhost reports nothing. These are the rest.
   test('accept: loads analytics with only the page path, and again after reload', async ({
     page,
     gaRequests,
@@ -63,7 +35,8 @@ test.describe('cookie bar', () => {
         .map((args) => (args[2] as { page_location: string }).page_location),
     );
     expect(locations.length).toBeGreaterThan(0);
-    for (const l of locations) expect(l).toMatch(/^http:\/\/localhost:\d+\/CapXer\/about\/$/);
+    for (const l of locations)
+      expect(l).toMatch(/^http:\/\/(localhost|127\.0\.0\.1):\d+\/CapXer\/about\/$/);
 
     const before = gaRequests.length;
     await page.reload();

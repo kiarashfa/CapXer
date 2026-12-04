@@ -1,18 +1,22 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test as standard } from './standards/fixtures.ts';
 
-/** Every request to Google's analytics hosts is stubbed and recorded; tests never reach the network. */
-export const test = base.extend<{ gaRequests: string[] }>({
-  gaRequests: async ({ page }, use) => {
-    const seen: string[] = [];
-    await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => {
-      seen.push(route.request().url());
-      return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
+// The shared fixtures (standards/fixtures.ts) stub every third-party request and record the
+// analytics ones in `gaRequests`; this file adds CapXer's own page helpers.
+export { expect };
+
+// Installed Chrome has the Web Share API, so on the phone layout the app shares a photo instead of
+// downloading it (bundled Chromium had none). The tests check the download, so take sharing away.
+export const test = standard.extend({
+  page: async ({ page }, use) => {
+    await page.addInitScript(() => {
+      const nav = Navigator.prototype as { share?: unknown; canShare?: unknown };
+      delete nav.share;
+      delete nav.canShare;
     });
-    await use(seen);
+    await use(page);
   },
 });
-
-export { expect };
 
 const DESKTOP_MIN = 1024;
 const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= DESKTOP_MIN;

@@ -47,8 +47,7 @@ test.describe('focus is never hidden (2.4.11)', () => {
   for (const path of PAGES) {
     test(path, async ({ page }) => {
       await page.goto(path);
-      // Answer the cookie bar first, so it does not sit over the page.
-      await page.locator('[data-consent]').getByRole('button', { name: 'Reject' }).click();
+      // The default visitor has already answered the cookie bar, so it does not sit over the page.
       expect(await hiddenFocus(page)).toEqual([]);
     });
   }

@@ -31,6 +31,8 @@ async function watch(page: Page) {
 }
 
 test.describe('console stays clean', () => {
+  // These tests meet the cookie bar, so they start as a first-time visitor.
+  test.use({ storageState: { cookies: [], origins: [] } });
   for (const path of PAGES) {
     test(`${path} with analytics allowed`, async ({ page, gaRequests }) => {
       const problems = await watch(page);

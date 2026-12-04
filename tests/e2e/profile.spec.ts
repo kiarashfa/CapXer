@@ -247,7 +247,7 @@ const connected = (extra: Record<string, unknown> = {}) => ({
 });
 
 test.describe('cloud save', () => {
-  test('coming back from Dropbox connects it and uploads the save', async ({ page }) => {
+  test('coming back from Dropbox connects it and uploads the save', async ({ page, baseURL }) => {
     const cloud = await stubCloud(page);
     await seed(page, { 'capxer.save': save({ profile: PROFILE }) });
     await page.addInitScript(...dropboxReturnScript({ pkceKey: 'capxer.dropboxPkce' }));
@@ -256,7 +256,7 @@ test.describe('cloud save', () => {
     await expect(page).toHaveURL(/\/user\/$/);
     expect(cloud.tokenBodies[0]).toContain('code_verifier=verifier-1');
     expect(cloud.tokenBodies[0]).toContain(
-      `redirect_uri=${encodeURIComponent('http://localhost:4321/CapXer/user/')}`,
+      `redirect_uri=${encodeURIComponent(new URL('user/', baseURL).href)}`,
     );
     expect(cloud.uploads).toHaveLength(1);
     expect(JSON.parse(cloud.uploads[0]!).profile.name).toBe('Sam Kade');

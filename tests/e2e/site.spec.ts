@@ -64,6 +64,8 @@ test.describe('pages', () => {
 });
 
 test.describe('accessibility (WCAG 2.2 AA)', () => {
+  // These tests meet the cookie bar, so they start as a first-time visitor.
+  test.use({ storageState: { cookies: [], origins: [] } });
   for (const scheme of ['dark', 'light'] as const) {
     for (const path of PAGES) {
       test(`${path} in ${scheme} theme`, async ({ page }) => {
