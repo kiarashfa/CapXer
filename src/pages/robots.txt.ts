@@ -1,12 +1,13 @@
-// robots.txt: allow everything, point to the sitemap.
-// Crawlers only read robots.txt at the root of a host, so on the github.io
-// subpath this file has no effect; it starts working with a custom domain
-// (BASE_PATH '/'). Until then, submit the sitemap in Google Search Console.
+// robots.txt: crawl everything and announce the sitemap at its real address, base path included.
+// Nothing is disallowed on purpose: a blocked page is never fetched, so a noindex on it would
+// never be read. Pages that must stay out of the index say so in their own head and are left
+// out of the sitemap instead.
 import type { APIRoute } from 'astro';
-import { SITE_ORIGIN } from '../config/site.ts';
-import { url } from '../lib/url.ts';
 
-export const GET: APIRoute = () =>
-  new Response(`User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}${url('sitemap.xml')}\n`, {
-    headers: { 'Content-Type': 'text/plain' },
+export const GET: APIRoute = ({ site }) => {
+  const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+  const sitemap = new URL(`${base}sitemap-index.xml`, site);
+  return new Response(`User-agent: *\nAllow: /\n\nSitemap: ${sitemap.href}\n`, {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
+};

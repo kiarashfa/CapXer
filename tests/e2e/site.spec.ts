@@ -114,7 +114,7 @@ test.describe('old browsers', () => {
 
 test.describe('findable', () => {
   test('the sitemap lists every built page except 404', async ({ request }) => {
-    const xml = await (await request.get('sitemap.xml')).text();
+    const xml = await (await request.get('sitemap-0.xml')).text();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
     const expected = PAGES.filter((p) => p !== '404.html').map(
       (p) => `/CapXer/${p === './' ? '' : p}`,
@@ -124,7 +124,7 @@ test.describe('findable', () => {
 
   test('robots.txt points to the sitemap', async ({ request }) => {
     const txt = await (await request.get('robots.txt')).text();
-    expect(txt).toContain('Sitemap: https://kiarashfa.github.io/CapXer/sitemap.xml');
+    expect(txt).toContain('Sitemap: https://kiarashfa.github.io/CapXer/sitemap-index.xml');
   });
 
   test('pages carry a social preview image that exists', async ({ page, request }) => {

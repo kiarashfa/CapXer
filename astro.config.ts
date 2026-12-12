@@ -3,6 +3,7 @@ import { parseEnv } from 'node:util';
 import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import tailwindcss from '@tailwindcss/vite';
 import { BASE_PATH, SITE_ORIGIN } from './src/config/site.ts';
@@ -33,6 +34,6 @@ export default defineConfig({
   },
   // Content Security Policy: added after the build by scripts/build-csp.ts (Astro's own
   // CSP option skips is:inline scripts and places the tag after them).
-  integrations: [svelte(), mdx()],
+  integrations: [svelte(), mdx(), sitemap()],
   vite: { plugins: [tailwindcss()] },
 });
