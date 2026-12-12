@@ -24,6 +24,7 @@ export const CREDITS: Credit[] = [
       'astro',
       '@astrojs/svelte',
       '@astrojs/mdx',
+      '@astrojs/sitemap',
       '@astrojs/check',
       '@astrojs/markdown-satteri',
     ],
