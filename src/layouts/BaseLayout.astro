@@ -176,21 +176,6 @@ const current = (href: string) =>
             </ul>
           </nav>
           <div class="bar-toggles">
-            <button type="button" class="btn btn-secondary install-btn" data-install hidden>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <rect x="6" y="3" width="12" height="18" rx="2.5"></rect>
-                <path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"></path>
-              </svg>
-              {t.pwa.install}
-            </button>
             <ThemeToggle client:load />
             <button
               type="button"
@@ -484,7 +469,7 @@ const current = (href: string) =>
       import { initProfile } from '../user/bar.ts';
       import { followConsentBar } from '../lib/toasts.ts';
       initSiteBar();
-      initPwa();
+      initPwa({ base: import.meta.env.BASE_URL, enabled: import.meta.env.PROD });
       initProfile();
       followConsentBar(document.querySelector<HTMLElement>('[data-consent]'));
     </script>

@@ -91,6 +91,8 @@ test('no install button until the browser offers one', async ({ page }) => {
   });
   const visible = page.locator('[data-install]:visible');
   if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    // On a computer installing is an item of the profile menu.
+    await page.getByTestId('profile-button').click();
     await expect(visible).toHaveCount(1);
     await visible.click();
   } else {

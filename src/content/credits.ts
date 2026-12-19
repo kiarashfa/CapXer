@@ -55,14 +55,6 @@ export const CREDITS: Credit[] = [
     about: true,
   },
   {
-    name: 'Workbox',
-    use: 'Offline support',
-    licence: 'MIT',
-    href: 'https://github.com/GoogleChrome/workbox',
-    packages: ['workbox-build'],
-    about: true,
-  },
-  {
     name: 'Tailwind CSS',
     use: 'Styling (build time)',
     licence: 'MIT',

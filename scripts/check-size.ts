@@ -101,7 +101,10 @@ export function measure() {
     return { page: rel, kb, limit, files: js.size };
   });
   const sw = readFileSync(join(DIST, 'sw.js'), 'utf8');
-  const urls = [...new Set([...sw.matchAll(/url:"([^"]+)"/g)].map((m) => m[1]))];
+  // The files stored at install: the list in sw.js (a third entry marks a file kept only after first use).
+  const urls = [
+    ...new Set([...sw.matchAll(/^\s+\["([^"]+)","[0-9a-f]+"\],?$/gm)].map((m) => BASE_PATH + m[1])),
+  ];
   const precacheKb =
     urls.reduce((sum, u) => {
       const f = toFile(u, BASE_PATH);

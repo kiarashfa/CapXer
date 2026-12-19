@@ -1,0 +1,6 @@
+{
+  "online": ["lab/"],
+  "lazy": ["_astro/*.woff2"],
+  "eager": ["_astro/*-latin-wght-normal.*.woff2", "_astro/*-latin-ext-wght-normal.*.woff2"],
+  "legacyCaches": ["workbox-precache-v2-https://kiarashfa.github.io/CapXer/", "capxer-fonts"]
+}

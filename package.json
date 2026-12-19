@@ -1,6 +1,6 @@
 {
   "name": "capxer",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/build-csp.ts && node scripts/build-sw.ts",
+    "build": "astro build && node scripts/build-csp.ts && npm run build:offline",
     "preview": "astro preview",
     "brand": "node scripts/brand/brand.ts",
     "check": "astro check && npm run check:emdash && npm run check:data && npm run format:check",
@@ -20,7 +20,8 @@
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
     "ci": "npm run check && npm test && npm run build && npm run check:emdash:dist && npm run check:size && npm run test:e2e",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "build:offline": "node scripts/offline/make-sw.mjs dist"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -43,7 +44,6 @@
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
     "vitest": "5.0.5",
-    "workbox-build": "7.4.1",
     "zod": "4.6.7"
   },
   "dependencies": {

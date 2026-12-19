@@ -22,6 +22,8 @@ const U = t.user;
 const ICONS = {
   user: '<circle cx="12" cy="9" r="4"/><path d="M4.5 20.5c1.5-3.8 4.3-5.5 7.5-5.5s6 1.7 7.5 5.5"/>',
   down: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
+  install:
+    '<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/>',
   open: '<path d="M12 20V9M7.5 13.5 12 9l4.5 4.5M5 4h14"/>',
   cloud: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5Z"/>',
   out: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h10"/>',
@@ -181,14 +183,20 @@ export function initProfile(): void {
           'data-act': 'reconnect',
         }),
       );
+    // Installing sits in the menu too (on a computer; a phone has it in the menu sheet). The page code
+    // shows it only when the browser offers installing, also when the menu is built later.
+    const install = () =>
+      item('button', 'install', t.pwa.install, { 'data-install': '', hidden: '' });
     if (head.work) {
       items.push(item('a', 'user', U.menu.profile, { href: url('user') }));
       items.push(item('button', 'down', U.menu.download, { 'data-act': 'download' }));
+      items.push(install());
       items.push(el('div', { class: 'pm-sep', 'aria-hidden': 'true' }));
       items.push(item('button', 'out', U.menu.signOut, { 'data-act': 'signout' }));
     } else {
       items.push(item('a', 'user', U.menu.setup, { href: url('user') }));
       items.push(item('a', 'open', U.menu.open, { href: `${url('user')}#open` }));
+      items.push(install());
     }
     menu.replaceChildren(...items);
   };

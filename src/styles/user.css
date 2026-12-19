@@ -184,6 +184,15 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.pm-item[hidden] {
+  display: none;
+}
+/* A phone installs from the menu sheet; the profile menu offers it on a computer. */
+@media (max-width: 63.99rem) {
+  .pm-item[data-install] {
+    display: none;
+  }
+}
 .pm-item.attention {
   background: color-mix(in srgb, var(--wait) 16%, transparent);
 }

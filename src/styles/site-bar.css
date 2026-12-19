@@ -117,8 +117,7 @@
   font-weight: 600;
   cursor: pointer;
 }
-.menu-install[hidden],
-.install-btn[hidden] {
+.menu-install[hidden] {
   display: none;
 }
 .menu-install svg {
@@ -126,10 +125,6 @@
   height: 20px;
   color: var(--accent);
 }
-.install-btn {
-  display: none;
-}
-
 .bar-hang,
 .dock-tools {
   display: none;
@@ -145,18 +140,6 @@
   .menu-btn,
   .menu-sheet {
     display: none !important;
-  }
-  .install-btn:not([hidden]) {
-    display: inline-flex;
-    min-height: 2.5rem;
-    padding: 0 14px;
-    border-radius: 9999px;
-    font-size: 0.875rem;
-    gap: 6px;
-  }
-  .install-btn svg {
-    width: 18px;
-    height: 18px;
   }
 
   .bar-pages {

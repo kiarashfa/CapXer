@@ -33,7 +33,7 @@ describe('credits', () => {
   });
 
   it('runtime packages and fonts are shown on the About page', () => {
-    const runtime = Object.keys(pkg.dependencies ?? {}).concat('svelte', 'workbox-build');
+    const runtime = Object.keys(pkg.dependencies ?? {}).concat('svelte');
     const shown = new Set(CREDITS.filter((c) => c.about).flatMap((c) => c.packages));
     expect(runtime.filter((p) => !shown.has(p))).toEqual([]);
   });
