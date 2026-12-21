@@ -148,7 +148,6 @@ export function initProfile(): void {
     const s = cloudState();
     const dot = cloudDot(s);
     const line = statusText(s, dot);
-    const p = s ? PROVIDERS[s.provider] : '';
 
     const top = el('div', { class: 'pm-head' });
     const big = el('span', { class: 'avatar' });
@@ -156,33 +155,19 @@ export function initProfile(): void {
     paintAvatar(big, head.profile);
     const who = el('span');
     who.append(el('b', {}, head.profile?.name || (head.work ? U.circle : U.noProfile)));
-    const small = el('small');
+    // Waiting changes or a lost sign-in: the line itself is the click that saves or reconnects.
+    const act =
+      s && (dot === 'pending' || dot === 'auth') ? (dot === 'auth' ? 'reconnect' : 'save') : null;
+    const small = act
+      ? el('button', { type: 'button', class: 'pm-status', 'data-act': act })
+      : el('small');
     if (dot)
       small.append(el('span', { class: 'status-dot', 'data-dot': dot, 'aria-hidden': 'true' }));
-    small.append(line);
+    small.append(act ? `${line} · ${act === 'save' ? U.menu.tapSave : U.menu.tapReconnect}` : line);
     who.append(small);
     top.append(big, who);
 
     const items: HTMLElement[] = [top];
-    if (
-      s &&
-      dot === 'pending' &&
-      s.provider === 'google' &&
-      !(s.token && s.token.expires > Date.now())
-    )
-      items.push(
-        item('button', 'cloud', U.menu.saveNow(p), {
-          class: 'pm-item attention',
-          'data-act': 'save',
-        }),
-      );
-    if (s && dot === 'auth')
-      items.push(
-        item('button', 'cloud', U.menu.reconnect(p), {
-          class: 'pm-item attention',
-          'data-act': 'reconnect',
-        }),
-      );
     // Installing sits in the menu too (on a computer; a phone has it in the menu sheet). The page code
     // shows it only when the browser offers installing, also when the menu is built later.
     const install = () =>

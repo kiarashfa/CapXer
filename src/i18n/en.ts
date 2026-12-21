@@ -69,8 +69,8 @@ export const en = {
       open: 'Open your save file',
       download: 'Download save file',
       signOut: 'Sign out of this browser',
-      saveNow: (p: string) => `Save to ${p} now`,
-      reconnect: (p: string) => `Connect ${p} again`,
+      tapSave: 'Tap to save',
+      tapReconnect: 'Tap to sign in again',
     },
     ways: {
       open: [
@@ -144,8 +144,8 @@ export const en = {
       disconnect: 'Disconnect',
       account: 'Account',
       where: 'Where',
-      whereGoogle: 'A hidden folder in your Google Drive that only CapXer can use',
-      whereDropbox: "CapXer's own folder in your Dropbox (Apps)",
+      whereGoogle: 'One small save file kept in your own Google Drive.',
+      whereDropbox: 'One small save file kept in your own Dropbox.',
       last: 'Last saved',
       never: 'Not yet',
       connecting: (p: string) => `Connecting ${p}`,

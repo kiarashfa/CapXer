@@ -346,7 +346,7 @@ test.describe('cloud save', () => {
     await expect(circle(page)).toHaveAccessibleName(/Dropbox needs you to connect again/);
     await circle(page).click();
     await expect(
-      page.getByTestId('profile-menu').getByRole('button', { name: 'Connect Dropbox again' }),
+      page.getByTestId('profile-menu').getByRole('button', { name: /Tap to sign in again/ }),
     ).toBeVisible();
   });
 });
