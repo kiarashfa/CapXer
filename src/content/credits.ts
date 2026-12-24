@@ -150,12 +150,4 @@ export const CREDITS: Credit[] = [
     packages: ['prettier', 'prettier-plugin-astro', 'prettier-plugin-svelte'],
     about: false,
   },
-  {
-    name: 'sharp',
-    use: 'Making the app icons',
-    licence: 'Apache-2.0',
-    href: 'https://github.com/lovell/sharp',
-    packages: [],
-    about: false,
-  },
 ];
