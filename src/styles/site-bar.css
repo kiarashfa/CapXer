@@ -42,10 +42,9 @@
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-.bar-brand svg {
-  width: 26px;
-  height: 26px;
-  color: var(--accent);
+.bar-brand img {
+  width: 28px;
+  height: 28px;
 }
 .bar-pages {
   display: none;
